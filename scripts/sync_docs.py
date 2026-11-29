@@ -26,7 +26,16 @@ DOCS = [
     ("fetching-mail", "Fetching mail"),
     ("importing", "Importing mail"),
     ("sendmail", "bongo sendmail"),
+    ("user-features", "Per-user features and limits"),
+    ("disclaimer", "Disclaimers"),
+    ("attachment-policy", "Attachment policy"),
+    ("journaling", "Journaling"),
+    ("unsubscribe", "Unsubscribe"),
+    ("greylisting", "Greylisting"),
+    ("admin-settings", "Settings in the web admin"),
+    ("acme", "Certificates over ACME"),
     ("config-reload", "Config reload"),
+    ("privacy", "Privacy and the version check"),
     ("multi-node-cluster-checklist", "Multi-node cluster checklist"),
 ]
 PUBLISHED = {name for name, _ in DOCS}

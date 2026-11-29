@@ -124,7 +124,8 @@ is not idempotent: running it twice creates duplicate contacts and events.
   account menu.
 - **Sidebar:** three groups. **Mail** holds INBOX (with its subfolders), Sent,
   Drafts, Trash, Junk and Archive, plus the Unread, Starred and All Mail
-  views. **Folders** holds your own folders. **Workspace** links to Calendar,
+  views. **Folders** holds your own folders, with links to make a new one and to
+  manage them (Settings, Folders). **Workspace** links to Calendar,
   Contacts, Filter Rules, Settings and, for administrators, Admin.
 - On a narrow screen the sidebar collapses into a menu.
 
@@ -219,8 +220,12 @@ Press `?` for the full list. Shortcuts are ignored while typing in a field.
   and list density.
 - **Display:** messages per page and infinite scroll.
 - **Composition:** default reply (sender or all) and signature.
-- **Localization:** language (English, German, Spanish or French) and time
-  zone.
+- **Localization:** language (English, French, German, Spanish or Brazilian
+  Portuguese) and time zone. Brazilian Portuguese is marked beta: it is a
+  machine-assisted translation awaiting review by a native speaker.
+  Corrections are welcome as an issue or pull request against
+  `internal/i18n/messages/pt_BR.json` at
+  <https://github.com/bongo-project/bongo/issues>.
 - **Forwarding:** forward incoming mail to verified external addresses, with
   an option to keep a local copy.
 

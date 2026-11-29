@@ -111,6 +111,15 @@ what that gate is guarding — work through it before forming a cluster.
      - One cert/key pair is used both as server certificate and as client
        certificate, so it needs both `serverAuth` and `clientAuth` extended key
        usage. A `serverAuth`-only certificate is rejected.
+     - A `server` node accepts agent registrations only with
+       `agent_server.enabled = true` (off by default; `agent_server.port`,
+       default 8400; same tls files; restart class). That listener is
+       registration only: Register and Heartbeat work, ProcessMessage,
+       DepositMessage and FetchBlob answer Unimplemented, so agents are listed
+       on `/admin/services` but cannot deliver mail. The list is per node and in
+       memory; point each agent at one server. Any holder of a certificate
+       signed by `ca_file` can register any agent id. An older node rejects the
+       key, so upgrade every node before setting it.
      - The listeners bind the cluster bind host (`cluster.bind_addr`, else
        `server.advertise_addr`, else `server.bind_addr`; a wildcard is
        refused), not every interface. An `agent` node with processor roles

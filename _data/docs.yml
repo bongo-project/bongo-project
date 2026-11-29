@@ -29,9 +29,36 @@
 - name: sendmail
   title: "bongo sendmail"
   url: /docs/sendmail/
+- name: user-features
+  title: "Per-user features and limits"
+  url: /docs/user-features/
+- name: disclaimer
+  title: "Disclaimers"
+  url: /docs/disclaimer/
+- name: attachment-policy
+  title: "Attachment policy"
+  url: /docs/attachment-policy/
+- name: journaling
+  title: "Journaling"
+  url: /docs/journaling/
+- name: unsubscribe
+  title: "Unsubscribe"
+  url: /docs/unsubscribe/
+- name: greylisting
+  title: "Greylisting"
+  url: /docs/greylisting/
+- name: admin-settings
+  title: "Settings in the web admin"
+  url: /docs/admin-settings/
+- name: acme
+  title: "Certificates over ACME"
+  url: /docs/acme/
 - name: config-reload
   title: "Config reload"
   url: /docs/config-reload/
+- name: privacy
+  title: "Privacy and the version check"
+  url: /docs/privacy/
 - name: multi-node-cluster-checklist
   title: "Multi-node cluster checklist"
   url: /docs/multi-node-cluster-checklist/
