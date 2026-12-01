@@ -120,7 +120,8 @@ error spool and the error is logged, as for other pipeline failures. It is not
 retried automatically.
 
 A message signed with S/MIME or PGP (`multipart/signed`) loses its signature
-when a part is removed.
+when a part is removed. The web view then shows "Signature not valid" for an
+S/MIME signature (see [S/MIME signatures](/docs/smime/)).
 
 ### DKIM and ARC
 

@@ -170,6 +170,7 @@ OpenTasks when one of them is installed.
 | Subscribed calendars | as calendars | Read-only. A `PUT` or `DELETE` of an object inside one answers `403`. A `DELETE` of the collection itself answers `409`: unsubscribe in the web interface. |
 | Address book | `/carddav/{user}/addressbooks/default/` | Contacts (vCard). The default book. |
 | More address books | `/carddav/{user}/addressbooks/{book}/` | Contacts (vCard) filed in that book. See Address books below. |
+| Directory (read-only) | `/carddav/{user}/addressbooks/directory/` | The people of the user's domain. See The Directory address book below. |
 | Address books shared with the user | `/carddav/{user}/addressbooks/shared-{owner}-{book}/` | Read or read-write, as the owner granted. See Shared address books below. |
 
 From v0.15.0 the server also handles calendar scheduling (RFC 6638). It
@@ -266,6 +267,49 @@ fails part way the book stays, with the contacts left, and repeating the
 `403`. Renaming is done in the web interface.
 
 Deleting the contact that is marked "This is me" in the web interface, whether by a `DELETE` of its object or of its book, clears that mark, so a card later `PUT` at the same address is not your own card. Marking is done in the web interface.
+
+## The Directory address book
+
+Every user has a read-only address book called **Directory** at
+`/carddav/{user}/addressbooks/directory/`. A client lists it in the address
+book home set next to the others. It holds the people of the user's own domain:
+
+- the enabled local accounts whose primary address is on the user's primary
+  address domain (disabled accounts are left out), and
+- with `auth.ldap` configured, the directory entries on that domain that are not
+  already local accounts (see `docs/ldap.md`).
+
+Users of one domain never see another domain's entries. A user with no domain,
+or whose domain is disabled, sees an empty book (compose autocomplete offers
+nothing on a disabled domain either). The book lists at most 5000 entries; past
+that the listing is cut and `carddav: directory listing truncated` is logged.
+
+The book has no per-user request budget, unlike compose autocomplete. The
+listing is built at most once per domain per 60 seconds on each node (and the
+LDAP part at most once per 10 minutes), however many requests arrive, so a
+client that syncs often costs only the work of rendering the cached cards.
+
+Cards are vCard 3.0 with a name, an address and a stable UID. An object is named
+after a hash of the address (`{32 hex}.vcf`), so no user id leaves the server.
+The ETag is a hash of the card. A room is `KIND:location` and equipment is
+`KIND:device`; a shared inbox has no `KIND`. Each of the three also carries a
+`NOTE` in the account's own language (Room, Equipment, Shared inbox), because
+most clients show the note and ignore the kind. Distribution groups are not
+listed.
+
+The book is read-only for everyone. `PUT`, `DELETE`, `MKCOL`, `PROPPATCH`,
+`MOVE` and `COPY` on it, or into it, answer `403`, and so does deleting the
+collection. It reports read-only privileges. It cannot be shared, and the
+**Contacts** pages in the web interface do not show it.
+
+The listing is cached for 60 seconds per domain. A new, renamed or disabled
+local account shows in a client within a minute of its next sync; a directory
+entry removed in the directory can take up to ten minutes more.
+
+**Upgrades.** An older node has no Directory book: it does not list it and
+answers `404` on its path. A client that reaches both an older and a newer node
+sees the book appear and vanish and could drop its copy. Upgrade every node
+before relying on it. No data is written, so nodes cannot diverge.
 
 ## Shared address books
 

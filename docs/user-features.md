@@ -21,7 +21,7 @@ Untick a feature to switch it off.
 | Feature | What switching it off does |
 |---|---|
 | IMAP, POP3, SMTP submission | Sign-in over that protocol is refused exactly like a wrong password. A session that is already open ends on its next command. |
-| CalDAV and CardDAV | Every request is refused with the same 401 a wrong password gets. |
+| CalDAV and CardDAV | Every request is refused with the same 401 a wrong password gets. The switch is named `dav` and also covers the read-only LDAP directory listener (`docs/ldap-directory.md`): the bind is refused like a wrong password and an open session ends on its next request. |
 | Web interface | Web sign-in is refused like a wrong password, and open web sessions end on their next request. |
 | Forwarding | The settings section is hidden. The account forward and any forward a rule asks for are not sent. Mail is still delivered to the person's own mailbox, including when "keep a copy" was off. |
 | Filter rules | The rules page is hidden (the route answers 404) and none of the person's rules run. |

@@ -41,6 +41,24 @@
 - name: journaling
   title: "Journaling"
   url: /docs/journaling/
+- name: account-export
+  title: "Exporting an account"
+  url: /docs/account-export/
+- name: backup
+  title: "Backup and restore"
+  url: /docs/backup/
+- name: ldap
+  title: "LDAP authentication"
+  url: /docs/ldap/
+- name: ldap-directory
+  title: "LDAP directory for mail clients"
+  url: /docs/ldap-directory/
+- name: smime
+  title: "S/MIME signatures"
+  url: /docs/smime/
+- name: client-certificates
+  title: "Client-certificate login"
+  url: /docs/client-certificates/
 - name: unsubscribe
   title: "Unsubscribe"
   url: /docs/unsubscribe/

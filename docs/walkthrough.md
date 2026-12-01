@@ -144,7 +144,8 @@ is not idempotent: running it twice creates duplicate contacts and events.
 - **Reading a message:** the message toolbar has Reply, Reply all, Forward,
   Archive, Move to, Delete and tags. **More** holds Export, View Original
   (the raw source with all headers) and Print. Remote images are blocked until
-  you choose to load them.
+  you choose to load them. An S/MIME signed message shows a badge saying whether
+  the signature holds up; see [`smime.md`](/docs/smime/).
 - **Compose:** the Compose button in the sidebar, or `c`. The composer has
   recipient chips, Cc and Bcc, attachments, a choice of rich text or plain
   text, a From address when you have send-as addresses, and Save draft.
