@@ -11,10 +11,23 @@ description: "Release notes for every Bongo release, newest first."
   </header>
 
   <nav class="release-index" aria-label="Release versions">
+    {%- assign shown = 5 %}
     <ul>
-      {%- for g in site.data.releases %}
+      {%- for g in site.data.releases limit: shown %}
       <li><a href="#v{{ g.minor | replace: '.', '-' }}" class="mono">{{ g.minor }}</a></li>
       {%- endfor %}
+      {%- if site.data.releases.size > shown %}
+      <li>
+        <details class="release-index__older">
+          <summary>Older</summary>
+          <ul>
+            {%- for g in site.data.releases offset: shown %}
+            <li><a href="#v{{ g.minor | replace: '.', '-' }}" class="mono">{{ g.minor }}</a></li>
+            {%- endfor %}
+          </ul>
+        </details>
+      </li>
+      {%- endif %}
     </ul>
   </nav>
 
