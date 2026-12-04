@@ -20,6 +20,9 @@
 - name: groups
   title: "Group addresses"
   url: /docs/groups/
+- name: searching-mail
+  title: "Searching mail"
+  url: /docs/searching-mail/
 - name: fetching-mail
   title: "Fetching mail"
   url: /docs/fetching-mail/
@@ -47,6 +50,9 @@
 - name: backup
   title: "Backup and restore"
   url: /docs/backup/
+- name: storage
+  title: "Storage and disk use"
+  url: /docs/storage/
 - name: ldap
   title: "LDAP authentication"
   url: /docs/ldap/

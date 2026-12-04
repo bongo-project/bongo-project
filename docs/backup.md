@@ -58,9 +58,11 @@ signed with `web.session_secret` exactly as `bongo user create` is. Pass
 * Free space: a run refuses to start, and stops between blobs, when the
   filesystem of `DIR` or of the data directory is below the server's low-disk
   threshold (`storage.min_free_mb`, the same threshold that makes the server refuse
-  new mail). It answers 507. A stopped run writes no manifest, so search and
-  restore ignore it; the blobs it already copied stay and are reused by the next
-  run. With `min_free_mb = 0` the check is off.
+  new mail; the data directory is also judged low when free inodes are below
+  `storage.min_free_inodes`). It answers 507. A stopped run writes no manifest,
+  so search and restore ignore it; the blobs it already copied stay and are
+  reused by the next run. With `min_free_mb = 0` the free-space check of `DIR`
+  is off; the data directory check is off only when `min_free_inodes` is 0 too.
 
 ### Exit codes
 

@@ -88,7 +88,13 @@ conditions.
   five small messages. Keep the data directory on local SSD or NVMe; Bongo
   refuses new mail with a temporary error while free space is below
   `storage.min_free_mb` (default 1,024 MB), and accepts it again once space
-  returns (free space is checked every 10 s).
+  returns (free space is checked every 10 s). It does the same when free
+  inodes fall below `storage.min_free_inodes` (default 100,000; not checked on
+  a file system that reports no inode count). `min_free_mb = 0` no longer
+  turns this check off on its own: the inode floor keeps the monitor running,
+  and both must be 0 to disable it. On ext4 inodes are fixed when
+  the file system is made: see "Filesystem guidance" in `docs/storage.md`
+  before formatting a volume for a large store.
 - **Restarts.** A clean stop and start takes seconds. After an unclean stop
   (power loss, `kill -9`, out of memory) every search and folder index is
   rebuilt before the server accepts connections: 68 minutes for 10,000 small

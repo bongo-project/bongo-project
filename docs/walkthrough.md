@@ -150,7 +150,8 @@ is not idempotent: running it twice creates duplicate contacts and events.
   recipient chips, Cc and Bcc, attachments, a choice of rich text or plain
   text, a From address when you have send-as addresses, and Save draft.
 - **Search:** the search field in the top bar. `/` or Ctrl-K (Cmd-K on a Mac)
-  moves focus to it.
+  moves focus to it. See [`searching-mail.md`](/docs/searching-mail/) for what you
+  can type.
 
 ### Keyboard shortcuts
 
