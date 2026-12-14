@@ -502,6 +502,13 @@ proto field changed, and an older binary opens the new files.
   `page_size` and then WAL, and the tests read the size back with
   `PRAGMA page_size`. An existing database keeps its page size. This also reaches
   `system.db` when it is first created.
+- **Sync.** Every connection runs `synchronous=NORMAL`, not SQLite's default
+  FULL. In WAL mode NORMAL syncs at checkpoints only: a power loss may lose the
+  last commits but does not corrupt the file. The databases are derived, and a
+  start after an unclean shutdown rebuilds them from Pebble (the clean-shutdown
+  marker, `derived-indexes.clean`), which already covers index work still queued
+  at a crash. The 2026-12-08 load-test diagnostic found the single index worker spending
+  about a third of its time in these fsyncs.
 - **The WAL.** `journal_size_limit` is 1 MiB and `wal_autocheckpoint` is 200 pages
   (default 1000). `journal_size_limit` alone does not bound an open database: it
   only truncates after a checkpoint has reset the log, which is why the checkpoint

@@ -216,7 +216,8 @@ publish, and no key file or `smtp.dkim` block is needed for that domain.
 ## 6. Run as a service (systemd)
 
 The included `bongo.service` runs the server as a dedicated user, restarts on
-failure, and grants the capability to bind low ports without running as root.
+failure (backing off to one attempt every 5 minutes on systemd 254 or later), and
+grants the capability to bind low ports without running as root.
 
 ```bash
 # Dedicated system user

@@ -50,12 +50,21 @@ repository, run by the project.
 
 ## What the endpoint keeps
 
-- For each UTC day, the set of instance IDs seen with their version, only so
-  that distinct instances can be counted. This set is deleted once the day's
-  count is written, normally within a day and never kept beyond 48 hours while
-  the service's hourly in-process rollup runs.
-- Per day and per version, the number of distinct instances. These counts are
+- For each UTC day, the set of instance IDs seen with their version, used to
+  count distinct instances. This set is deleted once the day's count is
+  written, normally within a day and never kept beyond 48 hours while the
+  service's hourly in-process rollup runs.
+- For each instance ID, the first and the last UTC day it was seen and the
+  version of its latest check, used to count new instances and instances
+  active in the last 30 days. The record is deleted 30 days after the
+  instance's last check. An instance that checks in again after that is
+  counted as new.
+- Per day and per version, the number of distinct instances and the number of
+  those first seen that day (not seen in the 30 days before). These counts are
   kept for 13 months.
+
+The all-zero instance ID is used to try the endpoint by hand. It is not counted
+and has no per-instance record.
 
 The service stores no IP address, no request header, no timestamp finer than the
 UTC day and keeps no request log. Its code never reads the connecting address or
