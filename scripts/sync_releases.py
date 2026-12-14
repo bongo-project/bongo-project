@@ -6,6 +6,9 @@ Usage: scripts/sync_releases.py [path-to-bongo-checkout]   (default: ../bongo)
 Releases are grouped by minor version (x.y), newest first. An annotated tag
 contributes its subject and message; a lightweight tag, or an annotated tag
 whose message is only the version, contributes the version and date only.
+
+_data/release_addenda.json maps a version to plain text appended to its tag
+message, for a correction made after the tag was pushed (tags are not moved).
 """
 import json
 import pathlib
@@ -46,6 +49,8 @@ def main() -> int:
         ["git", "-C", str(src), "for-each-ref", "--sort=-creatordate", "--format=" + fmt, "refs/tags/v*"],
         check=True, capture_output=True, text=True,
     ).stdout
+    addenda_file = site / "_data" / "release_addenda.json"
+    addenda = json.loads(addenda_file.read_text(encoding="utf-8")) if addenda_file.exists() else {}
     groups = {}
     order = []
     for rec in raw.split(END):
@@ -72,6 +77,8 @@ def main() -> int:
         if minor not in groups:
             groups[minor] = {"minor": minor, "releases": []}
             order.append(minor)
+        if tag in addenda:
+            notes = (notes + "\n\n" + addenda[tag].strip()).strip()
         entry["notes_md"] = notes
         groups[minor]["releases"].append(entry)
     result = []
