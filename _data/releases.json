@@ -12,6 +12,15 @@
   },
   "patches": [
    {
+    "version": "v0.19.2",
+    "date": "2026-12-15",
+    "title": "settings save fix, Brazilian Portuguese out of beta",
+    "url": "https://github.com/bongo-project/bongo/releases/tag/v0.19.2",
+    "annotated": true,
+    "patch": 2,
+    "notes": "#### Web interface\n\n- Changing the theme, layout or density no longer resets other settings.\n  These controls save one setting at a time, and the settings handler\n  treated every setting missing from the request as empty. Each change\n  set the time zone back to UTC, turned infinite scroll off and cleared\n  the forwarding address. The handler now changes only the settings a\n  request sends; the full settings form still saves every field.\n- The settings page shows the saved time zone in the time zone\n  selector. An unknown time zone name is refused and the stored value\n  is kept.\n\n\n#### Translations\n\n- Brazilian Portuguese is no longer marked beta in the language\n  selector. Thanks to Dokaxz for the native-speaker review (#299).\n\n\n#### Upgrade notes\n\n- No configuration or data changes.\n- Accounts that changed the theme, layout or density on v0.19.1 or\n  earlier may have a time zone of UTC, infinite scroll off and no\n  forwarding address. Check these in Settings after upgrading and set\n  them again where needed. A verified forwarding address does not need\n  to be verified again.\n"
+   },
+   {
     "version": "v0.19.1",
     "date": "2026-12-14",
     "title": "Go 1.27.5 security fixes, delivery and indexing performance",

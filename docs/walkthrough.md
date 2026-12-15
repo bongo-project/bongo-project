@@ -223,10 +223,8 @@ Press `?` for the full list. Shortcuts are ignored while typing in a field.
 - **Display:** messages per page and infinite scroll.
 - **Composition:** default reply (sender or all) and signature.
 - **Localization:** language (English, French, German, Spanish or Brazilian
-  Portuguese) and time zone. Brazilian Portuguese is marked beta: it is a
-  machine-assisted translation awaiting review by a native speaker.
-  Corrections are welcome as an issue or pull request against
-  `internal/i18n/messages/pt_BR.json` at
+  Portuguese) and time zone. Translation corrections are welcome as an issue
+  or pull request against the catalogues in `internal/i18n/messages/` at
   <https://github.com/bongo-project/bongo/issues>.
 - **Forwarding:** forward incoming mail to verified external addresses, with
   an option to keep a local copy.
