@@ -13,6 +13,10 @@ every message blob) into a directory on the server, while the account stays
 online. `bongo backup search` lists messages in such a backup, and
 `bongo restore user` puts mail back (see [Restore](#restore)).
 
+This page covers per-user backup. To rebuild a whole node (calendars, contacts,
+grants, settings, password hashes) from a cold copy of the data directory, see
+[Restoring a whole node](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md).
+
 ## Commands
 
 ```

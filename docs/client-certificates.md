@@ -104,8 +104,8 @@ write that ends its other sessions, when:
 
 - the user changes their password on the Security page (the page then says the
   certificates were removed);
-- an administrator resets the user's password (the admin page says so next to
-  the temporary password);
+- an administrator resets the user's password, whether the page generates one or
+  the administrator types one (the admin page says so);
 - an administrator resets the user's two-factor authentication, on the admin
   page or with `bongo user reset-2fa` (the admin page says so).
 

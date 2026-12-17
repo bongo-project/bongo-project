@@ -1121,7 +1121,8 @@ figures are still to come**.
 ### Low inodes
 
 `storage.min_free_inodes` (default 100,000; 0 disables the check; restart
-class) is the free-inode count below which the node refuses the same new work as
+class; an older binary, before v0.19.0, refuses a config file that sets it, so
+upgrade every node first) is the free-inode count below which the node refuses the same new work as
 `storage.min_free_mb`: SMTP MAIL, IMAP APPEND, web compose and import, and DAV
 writes. The monitor is built when either threshold is above zero and samples both
 every 10 seconds, at once on start, so a node that starts without inodes refuses
@@ -1573,7 +1574,8 @@ the fall-back.
 Bleve's scorch index merges segments in a background goroutine that lives as
 long as the index is open (a reading of the library, not something measured
 here). The server keeps a bounded number of per-user indexes open
-(`storage.max_open_search_indexes`), so an account whose index was evicted
+(`storage.max_open_search_indexes`; an older binary, before v0.19.0, refuses a
+config file that sets it, so upgrade every node first), so an account whose index was evicted
 keeps its deleted documents on disk until its index is opened again, by a new
 message, a search or a start. The run with two indexes open
 (`make soak SCALE=quick ROUNDS=6 SOAKFLAGS="--soak-max-open-indexes 2"`) followed
@@ -1638,6 +1640,11 @@ compressed blobs cannot be rolled back to v0.18 or earlier without losing them.
 Nothing changes for a node that does not turn it on.
 
 ### The format
+
+An older binary (before v0.19.0) refuses a config file that sets
+`storage.compress_blobs`, as it does any key it does not know, and it cannot
+read a blob that was written compressed: upgrade every node before turning it
+on.
 
 With `storage.compress_blobs = true` a new blob is written compressed when it is
 at least 4,096 and at most 65 MiB raw bytes and its zstd form (header
@@ -1906,4 +1913,53 @@ Reasoning, by story:
   figures from APFS at the quick scale.
 - **Memory and open files** of a node holding this data. This tool measures disk.
 - **Real concurrent load**: this is the state after a load, not under traffic.
+
+## Spool and blob writes are fsynced (US-R3)
+
+A message is acknowledged with 250 once its blob and spool envelope are
+written and Pebble has the (synced) metadata that references the blob. Before
+this change the blob and the envelope were renamed into place without a flush,
+so after a power loss Pebble could reference a blob that was empty or missing.
+
+What is flushed, through `internal/fsx`:
+
+- `SpoolStore.WriteEnvelope` (every enqueue, defer and per-stage progress
+  write): the temporary file before the rename, then the spool directory.
+- `BlobStore.Put`, `PutReader` and the compressed temp file: the file that is
+  renamed into place (the raw temp file only when it will not be compressed),
+  then the blob directory, and the parent of any prefix directory the write
+  created, so a new two-level directory entry is durable too.
+- A failed flush fails the write and removes the temp file.
+
+Not flushed, on purpose: `Move` and `RecoverCrashed` renames of envelopes (a
+lost rename leaves the envelope in its previous directory and every stage
+replays idempotently from its flags), and a dedup hit on a blob written before
+this change (the existing file is kept and not re-synced).
+
+### Cost
+
+`go test -run '^$' -bench 'BlobPutReader|SpoolWriteEnvelope' -count 5` on an
+Apple M-series laptop, darwin, APFS. Go's `File.Sync` is `F_FULLFSYNC` on
+darwin, which asks the drive to flush its cache and costs far more than
+`fsync` on Linux ext4, so these figures overstate the production cost; the
+Linux figures are still to come.
+
+| Benchmark | Before (ns/op) | After (ns/op) |
+|---|---|---|
+| `BlobPutReader/raw/2KiB` | 250 000 to 2 100 000 | 37 500 000 to 42 900 000 |
+| `BlobPutReader/compressed/64KiB` | 470 000 to 4 400 000 | 50 200 000 to 60 700 000 |
+| `SpoolWriteEnvelope` | 147 000 to 176 000 | 26 400 000 to 30 100 000 |
+
+The runner writes the envelope after every stage, so a message pays several
+flushes besides the blob. The syncs are not batched or skipped to hide this.
+
+Each per-stage `WriteEnvelope` into `processing/` costs one file flush and one
+directory flush. Open follow-up: measure on Linux ext4 and consider skipping the
+directory flush for those intermediate writes (a lost entry replays from the
+envelope in `incoming/`).
+
+The offline bulk loader (`scripts/loadgen`) turns the per-blob flush off through
+`BlobStore.SetDurable(false)`: its marker keeps an interrupted directory from
+being used, and the flush cost 197 against 69 messages per second end to end on
+APFS. The server never turns it off.
 {% endraw %}

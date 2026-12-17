@@ -95,7 +95,9 @@ swap, antivirus off. Each stage ran once, so treat the figures as indicative;
   turns this check off on its own: the inode floor keeps the monitor running,
   and both must be 0 to disable it. On ext4 inodes are fixed when
   the file system is made: see "Filesystem guidance" in `docs/storage.md`
-  before formatting a volume for a large store.
+  before formatting a volume for a large store. An older binary (before
+  v0.19.0) refuses a config file that sets `storage.min_free_inodes`, as it
+  does any key it does not know; upgrade every node before setting it.
 - **Restarts.** A clean stop and start takes seconds. After an unclean stop
   (power loss, `kill -9`, out of memory) every search and folder index is
   rebuilt before the server accepts connections: 16 minutes for 10,000 small

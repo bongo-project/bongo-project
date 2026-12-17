@@ -147,4 +147,8 @@ read-only: they can list and delete accounts, and every other action is refused.
   request reaches the leader, as every other web write does.
 - The log component is `fetch`. Logs carry the user id, the account id, the
   server name and a fixed error code; never the user name or the password.
+- Fetched mail keeps its Date header as its receive time (the date column,
+  the sort order and the IMAP internal date), so old mail keeps its date. A
+  Date later than the fetch is ignored and the fetch time is used instead.
+  Mail delivered over SMTP always gets the server's receive time.
 {% endraw %}

@@ -1,5 +1,18 @@
 [
  {
+  "minor": "0.20",
+  "release": {
+   "version": "v0.20.0",
+   "date": "2026-12-17",
+   "title": "admin-set passwords, spam training from mail clients, login limits, pipeline retries",
+   "url": "https://github.com/bongo-project/bongo/releases/tag/v0.20.0",
+   "annotated": true,
+   "patch": 0,
+   "notes": "### Administration\n\n- An admin can set a user's password directly, as well as generate one.\n  The new-user form has a confirmation field and no longer lets a\n  password manager fill in a saved password. A password under 8\n  characters or over 72 bytes is refused with a message instead of an\n  error page.\n- A generated password stays on screen until it is dismissed, with a\n  copy button.\n\n\n### Spam filtering\n\n- Moving or copying a message into Junk from a mail client, or setting\n  \\$Junk, trains it as spam in the user's own filter. Moving it out of\n  Junk, except to Trash, trains it as not spam. \\$NotJunk outside Junk\n  only corrects a message that was trained as spam.\n- The open message has a Spam / Not spam button.\n- Optional rspamd learning (antispam.rspamd learn\\_enabled, learn\\_url,\n  learn\\_password), off by default. See docs/reporting-spam.md.\n\n\n### Performance and load\n\n- Password checks and implicit-TLS handshakes (993, 995, 465) are\n  capped. A login over the cap gets a temporary refusal (IMAP NO\n  \\[UNAVAILABLE\\], POP3 -ERR \\[SYS/TEMP\\], SMTP 454, web and DAV 503) and is\n  not counted as a failed login. Verified protocol logins are cached\n  for IMAP, POP3 and SMTP as well as DAV. The new limits block sets the\n  caps; the defaults derive from the CPU count (docs/performance.md).\n- A full search index queue no longer holds up mail delivery. The index\n  catches up from storage afterwards. The /admin dashboard shows the\n  search lag.\n- Indexed body text is capped at 256 KiB per message (was 1 MiB).\n- Each per-user SQLite database has a fixed page cache. docs/performance.md\n  has the memory budget.\n\n\n### Reliability\n\n- A temporary failure in the mail pipeline (disk or storage write) is\n  retried with backoff instead of moving the message to error/. The\n  pipeline.retry block sets the schedule (10 attempts, 24 hours by\n  default).\n- A pipeline stage that panics moves the message to error/ instead of\n  stopping the server.\n- Spool files and message files are written to disk (fsync) before a\n  delivery is reported done.\n- A storage error while looking up a recipient is a temporary failure\n  (451), not a rejected recipient.\n- A start with a missing metadata/ or search/ directory rebuilds the\n  indexes.\n- Delivered mail is dated with the time the server received it, not the\n  sender's Date header. Imported mail, APPEND with a date and fetched\n  mail keep their date.\n- docs/node-restore.md describes restoring a whole node from a copy of\n  the data directory; an integration test follows it.\n\n\n### Upgrade notes\n\n- No data migration.\n- The new limits and pipeline.retry blocks and the rspamd learn\\_\\*\n  settings are optional. An older binary refuses a config file that\n  uses them, so add them only after upgrading.\n- Mail indexed under the old 1 MiB cap keeps its longer text until the\n  next index rebuild.\n"
+  },
+  "patches": []
+ },
+ {
   "minor": "0.19",
   "release": {
    "version": "v0.19.0",

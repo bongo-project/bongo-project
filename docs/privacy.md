@@ -77,7 +77,9 @@ it.
 ## What Bongo does with the answer
 
 The answer names the latest release, a release notes link and whether it is a
-security release. Bongo reads at most 16 KiB, follows no redirects, accepts a
+security update for the version the server runs: a server older than the last
+release with security fixes is told it is, a newer one is told it is not.
+Bongo reads at most 16 KiB, follows no redirects, accepts a
 version only if it is a semantic version and a link only if it is an `https` URL
 on the same host as the check URL, and shows nothing otherwise.
 
