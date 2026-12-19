@@ -12,7 +12,81 @@ The `bongo-import` tool migrates email from various sources into a running
 bongo server via IMAP APPEND. The `directory` subcommand can also upload
 contacts and calendar files through the web API.
 
-## Build
+## Install
+
+Release zips are attached to each release. Pick the one for your system:
+
+| System | Zip |
+|---|---|
+| Linux, Intel/AMD | `bongo-import_<version>_linux_amd64.zip` |
+| Linux, ARM | `bongo-import_<version>_linux_arm64.zip` |
+| macOS, Intel | `bongo-import_<version>_darwin_amd64.zip` |
+| macOS, Apple silicon | `bongo-import_<version>_darwin_arm64.zip` |
+| Windows, Intel/AMD | `bongo-import_<version>_windows_amd64.zip` |
+| Windows, ARM | `bongo-import_<version>_windows_arm64.zip` |
+
+The binaries are not code-signed or notarized. Check the download against the
+`SHA256SUMS` file from the same release before you run it.
+
+### Linux
+
+With [Homebrew](https://brew.sh):
+
+```bash
+brew install bongo-project/tap/bongo-import
+```
+
+Or from the zip:
+
+```bash
+sha256sum -c --ignore-missing SHA256SUMS
+unzip bongo-import_<version>_linux_amd64.zip
+sudo install bongo-import_<version>_linux_amd64/bongo-import /usr/local/bin/
+bongo-import --help
+```
+
+### macOS
+
+With [Homebrew](https://brew.sh):
+
+```bash
+brew install bongo-project/tap/bongo-import
+```
+
+Homebrew downloads with `curl`, so macOS does not quarantine the binary and the
+`xattr` step below is not needed. Or from the zip:
+
+```bash
+shasum -a 256 -c --ignore-missing SHA256SUMS
+unzip bongo-import_<version>_darwin_arm64.zip
+xattr -d com.apple.quarantine bongo-import_<version>_darwin_arm64/bongo-import
+sudo install bongo-import_<version>_darwin_arm64/bongo-import /usr/local/bin/
+bongo-import --help
+```
+
+macOS marks files downloaded with a browser as quarantined, and Gatekeeper then
+refuses to run an unsigned binary. The `xattr` line clears that flag before the
+binary is installed. If it prints "No such xattr", the file was not flagged (a
+download made with `curl`, or a zip unpacked with `unzip`) and there is nothing
+to clear.
+
+### Windows
+
+In PowerShell, compare the hash with the line for your zip in `SHA256SUMS`:
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\bongo-import_<version>_windows_amd64.zip
+Unblock-File .\bongo-import_<version>_windows_amd64.zip
+Expand-Archive .\bongo-import_<version>_windows_amd64.zip -DestinationPath .
+```
+
+Move `bongo-import.exe` to any folder on your `PATH`. `Unblock-File` on the zip
+keeps Windows SmartScreen from warning about the extracted file; without it,
+SmartScreen may say the publisher is unknown: choose "More info", then "Run
+anyway". Run the tool from PowerShell or
+cmd, not by double-clicking it.
+
+## Build from source
 
 ```bash
 make build

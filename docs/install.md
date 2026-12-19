@@ -124,6 +124,9 @@ sudo cp bongo.example.hcl /etc/bongo/bongo.hcl
 sudo mkdir -p /var/lib/bongo /var/log/bongo
 ```
 
+Every key, its default and its reload class are listed in
+[`configuration.md`](https://github.com/bongo-project/bongo/blob/main/docs/configuration.md).
+
 The server discovers its config file in this order:
 `--config` flag > `BONGO_CONFIG` env var > `./bongo.hcl` > `/etc/bongo/bongo.hcl`.
 Putting it at `/etc/bongo/bongo.hcl` means you can just run `bongo serve`.
@@ -374,15 +377,25 @@ Cron jobs and web applications on the same host can send mail through
 
 ## 10. Upgrading
 
+Read the [compatibility policy](https://github.com/bongo-project/bongo/blob/main/docs/compatibility.md) first: it gives the supported
+upgrade path (v0.17.0 and later go straight to 1.0), the support window and why
+downgrading is unsupported. Take a backup before you upgrade.
+
 Stop the service, replace the two binaries, start it again — data in
 `/var/lib/bongo` and your config are untouched:
 
 ```bash
 sudo systemctl stop bongo
 sudo install -m 0755 bongo bongo-import /usr/local/bin/
+bongo config check -c /etc/bongo/bongo.hcl   # validate; lists deprecated keys
 sudo systemctl start bongo
 bongo version   # confirm the new version
 ```
+
+`bongo config check` loads the file exactly as `bongo serve` does and exits 1 if
+the new version would refuse it. Deprecated keys are warnings (exit 0); the
+output names each with its replacement and never prints a value. It does not
+open the data directory or start a listener.
 
 ---
 

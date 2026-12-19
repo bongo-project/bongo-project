@@ -1,5 +1,18 @@
 [
  {
+  "minor": "0.21",
+  "release": {
+   "version": "v0.21.0",
+   "date": "2026-12-19",
+   "title": "the 1.0 release candidate, compatibility policy, config check, bongo-import for every client OS",
+   "url": "https://github.com/bongo-project/bongo/releases/tag/v0.21.0",
+   "annotated": true,
+   "patch": 0,
+   "notes": "This is the release candidate for 1.0. Feedback on it goes to the issue\ntracker.\n\n\n### Compatibility\n\n- docs/compatibility.md sets out what 1.x keeps stable: configuration\n  keys, the data directory and key space, the web and DAV routes people\n  bookmark, the command line and the control listener. It also lists what is not covered, the upgrade\n  path, the support window, and that downgrading is not supported.\n- CI upgrades a data directory written by v0.17.0 in place on every\n  change.\n\n\n### Configuration\n\n- bongo config check -c \\<file\\> loads a config file as bongo serve does,\n  exits 0 when it is valid and 1 when it is not, and lists deprecated keys.\n- bongo serve logs a warning for each deprecated key it finds. No key is\n  deprecated yet.\n- docs/configuration.md is generated from the code and lists every key\n  with its default.\n\n\n### bongo-import\n\n- Release builds of bongo-import for Linux, macOS and Windows, on amd64\n  and arm64. docs/importing.md has install steps for each.\n- On macOS and Linux: brew install bongo-project/tap/bongo-import\n\n\n### Upgrade notes\n\n- No data migration and no config change.\n"
+  },
+  "patches": []
+ },
+ {
   "minor": "0.20",
   "release": {
    "version": "v0.20.0",
