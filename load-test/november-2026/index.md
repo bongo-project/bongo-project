@@ -30,7 +30,7 @@ reported separately.
 |---|---|
 | Server | Hetzner cx23: 2 shared vCPU (x86), 4 GB RAM, no swap |
 | Disk | Local disk for the account and connection stages; 100 GB network volume for the storage, soak and failure stages |
-| Load generator | A second cx23 on a private network |
+| Load generator | Hetzner cx33: 4 shared vCPU, 8 GB RAM, on a private network |
 | Bongo | v0.15.3 to v0.15.12 |
 | Config | `deploy/loadtest.example.hcl`: antispam on, antivirus off, outbound mail to a test sink |
 | Test domain | `bongo.test` (reserved by RFC 6761) |

@@ -6,15 +6,20 @@ permalink: /load-test/
 
 # Load test: v0.19.1
 
-The Bongo project repeated its load test on the same kind of machine as the
+The Bongo project repeated its load test on the same kind of server as the
 [first run in November 2026](/load-test/november-2026/), from 4 to 14 December
 2026. The run measured delivered mail, not only mail accepted by SMTP. Fixes
 found during the run are in v0.19.1.
 
+A shorter test on 22 December 2026 measured the CPU cost of delivery on v0.21.0
+and on the development version of v0.22.0:
+[Load test: delivery cost, December 2026](/load-test/december-2026/).
+
 ## Status of these numbers
 
 - Each stage ran once. The comparison with November is between single runs on
-  shared vCPUs, so the percentages are indicative.
+  shared vCPUs, so the percentages are indicative. The load generator had a
+  different CPU in each.
 - The stages ran on development builds of v0.19.1 (up to commit `bbb036b2`).
   The tagged release adds Go 1.27.5, dependency updates and a translation
   review, and no change to the code measured here.
@@ -25,7 +30,7 @@ found during the run are in v0.19.1.
 | | |
 |---|---|
 | Server | Hetzner cx23: 2 shared vCPU (x86), 4 GB RAM, no swap, 38 GB local disk |
-| Load generator | A second cx23 on a private network |
+| Load generator | Hetzner cpx32: 4 shared vCPU (AMD), 8 GB RAM, on a private network. The November run used a cx33 (4 shared vCPU, 8 GB RAM) |
 | Bongo | Development builds of v0.19.1 |
 | Config | `deploy/loadtest.example.hcl`: antispam on, antivirus off, outbound mail to a test sink |
 | Test domain | `bongo.test` (reserved by RFC 6761) |
