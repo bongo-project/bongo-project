@@ -546,14 +546,15 @@ proto field changed, and an older binary opens the new files.
 - **Bleve settings.** Per-user indexes are created and opened with
   `bleve.NewUsing` and `bleve.OpenUsing` and a config (`userIndexConfig`):
   `NumPersisterWorkers` 1, which is also scorch's default, so thousands of indexes
-  do not each start several workers; opening existing indexes with it gives them
-  the runtime settings too. The GAL index keeps the defaults but gets the page
-  size. A test pins the literal map and the page size of a new index (read with
+  do not each start several workers, and a merge floor of 20 documents ("The
+  merge floor of a per-user index" below); opening existing indexes with it gives
+  them the runtime settings too. The GAL index keeps the defaults but gets the
+  page size. A test pins the literal map and the page size of a new index (read with
   bbolt, which is true on any OS). `loadgen storage` builds its comparison indexes
   through `store.CreateUserIndex`, so the comparison is of what the server builds.
 
-**What was measured and not kept.** The merge policy and the persister's nap time
-were tried on one account at a time, as the server writes
+**What was measured and not kept.** The segments per tier and the persister's nap
+time were tried on one account at a time, as the server writes
 (`go test` probes, `go1.27.4`, the machine below, APFS, shared with other jobs;
 10 accounts, bodies of about 2 KiB, allocated bytes after close, three repeats
 at 10 messages and two at 100):
@@ -567,15 +568,14 @@ at 10 messages and two at 100):
 A tighter plan saves between nothing and about a quarter at 100 messages, with
 the spread inside one setting as large as the difference between settings, because
 the merger runs on its own goroutine and the size depends on where it was when the
-index closed. Documents per second did not differ beyond that spread. It also made
-`TestBulkLoadBatchedIndexMatchesPerMessage` fail: that test compares term counts
-of a per-message and a batched load of one plan, and those counts include deleted
-documents until they merge, so a different merge plan moves them. The merge plan
-therefore stays at scorch's defaults, and a zero `PersisterNapTimeMSec` was larger
-(527 KiB at 10 messages, one run), so it stays at the default too. A tuned plan
-would need a deterministic measurement (waiting for the merger to go idle before
-closing) that this tool does not have; that is recorded as a candidate, not
-claimed.
+index closed. Documents per second did not differ beyond that spread. Those two
+settings therefore stay at scorch's defaults, and a zero `PersisterNapTimeMSec`
+was larger (527 KiB at 10 messages, one run), so it stays at the default too.
+An earlier version of this paragraph said the term counts that
+`TestBulkLoadBatchedIndexMatchesPerMessage` compares include deleted documents
+until they merge. They do not: the test counts live postings and skips deleted
+documents, and it passes with the merge floor below. The one merge setting that
+is changed, the floor, was measured with a method that waits for the merger.
 
 **Page size against a large account.** SQLite files of 5,000 messages in one
 account: 1,724 KiB with 4096-byte pages and 1,718 KiB with 1024-byte pages;
@@ -679,6 +679,142 @@ a database made before with 4 KiB pages, below the 1 MiB limit) and is gone afte
 close (`TestWALEmptyAfterClose`, `TestWALBoundedWhileOpen`).
 
 Tests: `internal/store/fixedcost_test.go`.
+
+## The merge floor of a per-user index
+
+scorch's merge planner counts a segment smaller than `FloorSegmentSize` as that
+large, and budgets the segments an index may hold from the total divided into
+tiers that start at the smallest one. With the default floor of 2,000 documents
+an index under 2,000 documents has a budget of one segment, so every batch is
+merged with the whole index. On a server, segment merging took about 66% of CPU
+while mailboxes held under about 2,500 messages and 10 to 15% after. Per-user
+indexes now set the floor to 20 (`userIndexMergeFloor`). The GAL index keeps
+scorch's defaults: its writes were not measured.
+
+**Method.** `loadgen merge-floor` builds one index per floor with the server's
+mapping and scorch settings (`store.CreateUserIndexWithMergeFloor`) and grows it
+by batches, waiting for the merger to go idle after each one (scorch's
+`index_bgthreads_active`). At each size it closes the index ("as closed"),
+reopens it, waits for merges and file clean-up ("settled") and reports the bytes
+the merges wrote (`TotFileMergeWrittenBytes`, which also counts in-memory merges;
+waiting between batches keeps those out), root segments, settled allocated bytes,
+200 searches of two words and 200 two-letter prefix searches (medians), and the
+process's open descriptors. Messages are pseudo-words from the load generator
+(1,200 bytes of body, 40 of subject, about 1.25 KiB of text a message).
+
+```sh
+go run ./scripts/loadgen merge-floor --target-allow 127.0.0.1 --test-domain bongo.test \
+  --floors 100,250,500,2000 --sizes 50,500,2000,5000 --batch 5 --repeats 2 --churn
+```
+
+Machine: Apple M3 Max, 16 CPUs, 64 GiB, macOS 27.3, APFS, Go 1.27.5, shared with
+other jobs (load average between 7 and 49 during the runs). Linux was not
+measured.
+
+**Merge bytes written, batches of 5**, cumulative from an empty index. The two
+runs agree within 0.1%.
+
+| Messages | 100 | 250 | 500 | 2000 (default) |
+|---|---|---|---|---|
+| 50 | 1.3 MB | 1.3 MB | 1.3 MB | 1.3 MB |
+| 500 | 17 MB | 47 MB | 95 MB | 95 MB |
+| 2,000 | 40 MB | 107 MB | 246 MB | 1,223 MB |
+| 5,000 | 83 MB | 175 MB | 377 MB | 2,121 MB |
+| then 1,000 re-indexed and 500 deleted (added by that step) | 18 MB | 29 MB | 39 MB | 258 MB |
+
+**Batches of one message**, the same figures (one run each; 10 and 20 in a
+later run of the same tool on the same machine):
+
+| Messages | 10 | 20 | 100 | 250 | 500 | 2000 (default) |
+|---|---|---|---|---|---|---|
+| 50 | 1.2 MB | 2.5 MB | 6.3 MB | 6.3 MB | 6.3 MB | 6.3 MB |
+| 500 | 8.0 MB | 11 MB | 67 MB | 200 MB | 469 MB | 469 MB |
+| 2,000 | 26 MB | 36 MB | 135 MB | 442 MB | 1,055 MB | 6,025 MB |
+| 5,000 | 71 MB | 88 MB | 265 MB | 635 MB | 1,411 MB | 9,140 MB |
+
+At 5,000 messages those runs ended with 17, 21, 10, 7, 6 and 2 root segments and
+16.6, 17.5, 16.3, 14.1, 14.8 and 13.2 MB settled, in the order of the columns.
+The floor of 20 held 2, 9 and 19 segments at 50, 500 and 2,000 messages.
+
+**On a server.** Mail spread evenly over 1,499 mailboxes of 50 messages each, 50
+messages of 8 KB a second offered for four minutes, the same data restored before
+each run (Hetzner cx23, 2 shared vCPU, 4 GB, 512 open search indexes, 2026-12-22,
+one run each):
+
+| | 2000 (v0.21.0) | 100 | 20 |
+|---|---|---|---|
+| Delivered, messages per second | 11 | 10 | 45 |
+| Not delivered at the end | 9,347 | 9,548 | 1,091 |
+| SMTP p50 / p95, ms | 688 / 1,770 | 721 / 1,638 | 47 / 360 |
+| Probe messages lost | 33 of 48 | 31 of 48 | 0 of 48 |
+| Open files, maximum | 5,688 | 5,682 | 6,666 |
+
+A profile of the first case had 77% of CPU in segment merging. Raising the open
+index cap from 512 to 1,600, so that no index was evicted, did not change it (74%,
+and about the same delivery rate).
+
+**Root segments and settled disk, batches of 5** (first run):
+
+| Messages | 100 | 250 | 500 | 2000 |
+|---|---|---|---|---|
+| 500 | 3, 2.0 MB | 2, 1.9 MB | 1, 1.8 MB | 1, 1.8 MB |
+| 2,000 | 10, 6.8 MB | 6, 6.9 MB | 4, 6.2 MB | 1, 5.7 MB |
+| 5,000 | 13, 16.8 MB | 10, 14.9 MB | 8, 15.8 MB | 2, 13.4 MB |
+| after re-index and delete | 6, 18.1 MB | 8, 15.3 MB | 5, 15.3 MB | 3, 14.4 MB |
+
+Files are the segments plus `root.bolt`. With the merger idle between batches the
+size as closed was the settled size.
+
+**Without waiting between batches** (`--unpaced`, batches of 5, one run) the
+floor of 100 wrote 17, 40 and 83 MB of merges at 500, 2,000 and 5,000 messages
+against 72, 506 and 1,168 MB at 2,000, and with batches of one 67, 135 and 265 MB
+against 310, 1,832 and 3,721 MB (these include in-memory merges). Settled sizes
+were larger than in the waited runs at both floors. Sizes as
+closed were then anything from the settled size to hundreds of megabytes, at
+both floors (528 MB at 2,000 messages with the default), because an index closed
+straight after writing keeps files that were not yet removed. An index the cache
+evicts can therefore be larger on disk, with more segments, than the settled
+figures until it is opened again.
+
+**Search latency**, microseconds, first run of batches of 5:
+
+| Messages | Two words: 100 / 250 / 500 / 2000 | Prefix: 100 / 250 / 500 / 2000 |
+|---|---|---|
+| 500 | 21 / 19 / 20 / 19 | 639 / 565 / 478 / 500 |
+| 2,000 | 57 / 48 / 46 / 39 | 2,508 / 2,121 / 1,897 / 1,492 |
+| 5,000 | 90 / 82 / 88 / 77 | 5,042 / 4,404 / 4,620 / 3,354 |
+
+More segments are more dictionaries for a query to look in, so the floor of 100
+made prefix searches up to 1.7 times as long
+as the default, a difference of 1.7 ms at 5,000 messages in that run. Every web
+mail search carries two prefix exclusions, on the ids of contacts and events, and
+a user can type a trailing `*`. The two-word figure is a plain query string
+without those exclusions, so not the exact web query. These are medians
+on a warm, open index on a shared machine; the second run had outliers of up to
+twice these figures in several cells, so differences of less than about 20%
+between floors mean nothing. The later run with a floor of 20 gave 25, 60 and
+101 for two words and 945, 3,601 and 6,310 for the prefix at the same sizes. Latency on a cold index, with concurrent writes or
+on Linux was not measured, and neither was any mailbox above 5,000 messages.
+
+**Choice.** 20. No floor helps a mailbox smaller than itself, and a server's
+mailboxes are often small: 100 was as slow as the default there. 20 also wrote the
+second least at every size, 2.5 to 6 times less than 100 and 2.5 to 170 times less
+than the default. 10 wrote a fifth to a half less again but was not tried on the
+server. The costs are segments (21 instead of 2 at 5,000 messages), about a third
+more settled disk at 5,000 messages, prefix searches about twice as long as the
+default there (6.3 against 3.4 ms, from different runs) and open descriptors
+(docs/performance.md). Setting the persister option
+`MaxSizeInMemoryMergePerWorker` would make the planner budget by file size and
+this floor would no longer apply.
+
+**Existing indexes and older binaries.** Nothing is rebuilt and the mapping
+version is unchanged: the floor is passed when an index is opened, so existing
+indexes get it at their next open. An older binary opens the index without a
+rebuild. For an index created before this change it uses scorch's default floor
+of 2,000. For an index created by the new binary it keeps the new floor, because
+bleve saved the option in `index_meta.json` and the older binary does not
+override that key. Going back to the default later means passing
+`FloorSegmentSize` 2000 explicitly, not removing the key.
 
 ## The search index stores no text (US-S2)
 
