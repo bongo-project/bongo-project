@@ -1,5 +1,18 @@
 [
  {
+  "minor": "0.23",
+  "release": {
+   "version": "v0.23.0",
+   "date": "2026-12-25",
+   "title": "security fixes and safer defaults",
+   "url": "https://github.com/bongo-project/bongo/releases/tag/v0.23.0",
+   "annotated": true,
+   "patch": 0,
+   "notes": "This release fixes security issues across the server. Upgrade every server\nthat accepts mail from the internet or whose web interface can be reached\nfrom it. Read \"Before you upgrade\" first: some defaults have changed.\n\n\n### Before you upgrade\n\n- Without a web certificate, the server now uses HTTPS with a certificate it\n  makes itself, which browsers do not trust. Behind a proxy that handles TLS,\n  set web.plain\\_http or web.behind\\_tls\\_proxy. Setting only one of\n  web.tls.cert\\_file and web.tls.key\\_file stops the start.\n- Mail to servers with private addresses waits until\n  smtp.relay.allow\\_private\\_networks is set.\n- If the configuration has its own list of pipeline stages and an attachment\n  policy is used, the list must contain attachment\\_policy.\n- With web.plain\\_http, /metrics answers only when server.trusted\\_proxies is\n  set.\n- With DANE on, mail to a domain whose DNSSEC data cannot be verified waits.\n- A file named by BONGO\\_CONFIG that does not exist stops the start.\n- Dev mode listens on this computer only. Any other address needs a password\n  in BONGO\\_DEV\\_ADMIN\\_PASSWORD.\n- A single server no longer opens the Raft port.\n- Every node of a cluster must run this version before it is used.\n- No data migration.\n\n\n### Security\n\n- Sign-in attempts are counted before the password is checked, and limits per\n  client group IPv6 addresses by network.\n- Connections, message data, calendar and contact requests, imports and\n  filter rules have fixed limits, so that one client or account cannot use up\n  the server.\n- Send-as addresses, invitations and changes to known events are tied to\n  addresses the user controls and to verified senders.\n- Turning two-factor authentication on or off ends every other session.\n  Setting it up asks for the account password.\n- Folder names, object names and addresses are escaped in every link and\n  script.\n- Attachment policies hold messages that can be read in two ways, and every\n  accepted message is journaled.\n- bongo-import sends passwords only over an encrypted connection, except to\n  the same computer or with --dst-insecure or --src-insecure.\n- Passwords and the session secret can be read from a file, the environment\n  or a prompt. Passing them as arguments still works and prints a warning.\n- The issues were found by the project's own security scan. No use of them is\n  known.\n\n\n### New\n\n- Mail is delivered to domains that have an address record but no MX record.\n- Dragging one of several ticked messages onto a folder moves all of them.\n  A move that fails says so.\n- bongo-import directory uploads contacts and calendars, and reports files\n  that the server does not take.\n- Imported events may lack a DTSTAMP.\n\n\n### What changes for users\n\n- An account has at most 100 filter rules and 5,000 folders.\n- A conversation shows its 100 newest messages.\n- Mail to a verified send-as address on another domain goes to that address,\n  no longer to the local mailbox.\n- UID EXPUNGE, and deleting a message on the web, remove only the messages\n  named.\n- A change to a published calendar can take a minute to show.\n\n\n### Fixed\n\n- A web action that failed because the connection was lost showed an empty\n  error box.\n- One slow mail server no longer holds up other outgoing mail.\n"
+  },
+  "patches": []
+ },
+ {
   "minor": "0.22",
   "release": {
    "version": "v0.22.0",

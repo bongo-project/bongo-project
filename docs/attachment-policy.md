@@ -86,7 +86,9 @@ parsers could read it differently: more than one `Content-Type`,
 `Content-Disposition` or `Content-Transfer-Encoding` header on one part, a
 repeated or missing `boundary` parameter, a multipart type that cannot be
 parsed, a structured message the main parser cannot read, a forwarded message
-with an unknown transfer encoding, more than 256 parameters in one
+with an unknown transfer encoding, a blocked part that only a reader comparing the
+beginning of a boundary line, or ignoring its letter case, would find, more than
+256 parameters in one
 `Content-Type` or `Content-Disposition` header, or header blocks over 1 MiB per
 part or 4 MiB in total.
 
@@ -153,7 +155,9 @@ again against the current policy.
 
 The stage is `attachment_policy` and takes no backend. It is part of the default
 stage list, after `antivirus` and before `rules`. A configuration that lists the
-`stage` blocks itself does not pick it up, so add it by hand:
+`stage` blocks itself does not pick it up, so add it by hand. Without the stage the
+server warns when it starts, and the policy page says so and refuses to enable a
+policy:
 
 ```hcl
 pipeline {

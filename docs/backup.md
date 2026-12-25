@@ -27,7 +27,7 @@ bongo backup search --from DIR --user ADDRESS [--subject S] [--sender S]
 
 Both talk to the node's control listener (`server.control_addr`, loopback only),
 signed with `web.session_secret` exactly as `bongo user create` is. Pass
-`--http-addr` and `--session-secret` (or `BONGO_WEB_SESSION_SECRET`) the same way.
+`--http-addr`, and `BONGO_WEB_SESSION_SECRET` or `--session-secret-file`, the same way.
 
 * `DIR` is a path on the **server's** filesystem. It must be absolute and clean
   (no `..`), and may not be, or lie inside, `storage.data_dir`,

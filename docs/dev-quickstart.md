@@ -42,7 +42,8 @@ make build
 
 Dev mode starts a single-node server with ephemeral storage (deleted on
 shutdown) and needs no configuration. The web UI is always plain HTTP in dev
-mode; the IMAPS and POP3S ports use a self-signed certificate.
+mode, and the server listens on this computer only ([install.md](/docs/install/) says
+how to change that); the IMAPS and POP3S ports use a self-signed certificate.
 
 Static assets are cache-busted by commit hash. After rebuilding from a new
 commit, reload open tabs to pick up changed JavaScript and CSS.

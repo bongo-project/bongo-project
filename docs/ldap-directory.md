@@ -41,9 +41,9 @@ node with no port set it listens on 10636.
 | `starttls_port` | `0` (off) | A plain TCP port on which the client must run StartTLS before it may bind or search. |
 | `size_limit` | `100` | At most this many entries per search (1 to 1000). The client's own limit can only lower it. |
 | `max_connections` | `200` | Concurrent connections per listener. Lower than the other listeners' 1024: directory lookups are short and few clients keep a session open. |
-| `max_connections_per_ip` | `50` | Concurrent connections from one source address (the shared default of the other listeners, so an office behind one NAT address is not cut off; four addresses can fill the listener, which the short unbound timeout below keeps brief for anyone without a password). |
+| `max_connections_per_ip` | `50` | Concurrent connections from one source address (an IPv6 /64 counts as one, a /48 gets eight times the limit; the shared default of the other listeners, so an office behind one NAT address is not cut off; four addresses can fill the listener, which the short unbound timeout below keeps brief for anyone without a password). |
 | `requests_per_second` | `10` | Requests per connection per second (a burst of twice that is allowed). Over the rate a request answers `busy (51)` without being processed, and a connection that keeps going is closed. |
-| `idle_timeout` | `5m` | How long a bound connection may wait between requests. A connection that has not bound (or whose last bind failed) waits at most `request_timeout`, so connections that never authenticate do not hold a slot for long. An Abandon request does not count as activity. |
+| `idle_timeout` | `5m` | How long a bound connection may wait between requests. A connection that has not bound (or whose last bind failed) waits at most `request_timeout`, and three times that in all whatever it sends, so connections that never authenticate do not hold a slot for long. An Abandon request does not count as activity. |
 | `request_timeout` | `10s` | How long reading the rest of a request, writing an answer, a TLS handshake and listing a domain's accounts may each take. A listing that takes longer answers `unavailable (52)`. |
 
 At least one of the two ports must be set, and the ports must not clash with

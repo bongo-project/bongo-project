@@ -137,7 +137,8 @@ is not idempotent: running it twice creates duplicate contacts and events.
   list). In the pane layouts a click on a message opens it in the reading
   pane. The toolbar also has Refresh, Scan for spam and Compose.
 - **Selecting messages:** tick the checkboxes to act on several messages at
-  once. Messages can be dragged onto a folder in the sidebar to move them.
+  once. Messages can be dragged onto a folder in the sidebar to move them;
+  dragging one of several ticked messages moves all of them.
 - **Right-click** a message row for a menu with open, reply, reply all,
   forward, mark read or unread, star, spam or not spam, create filter and
   delete.
@@ -292,30 +293,28 @@ Events.
 
 ## Step 7: Import Your Own Mail
 
-Bongo includes `bongo-import` for bringing in mail from other systems.
+Bongo includes `bongo-import` for bringing in mail from other systems. It asks for
+the password, which is `admin` for this login.
 
 ### Import from .mbox files
 
 ```bash
 ./bin/bongo-import mbox /path/to/export.mbox \
-  --dst-user admin@localhost \
-  --dst-pass admin
+  --dst-user admin@localhost
 ```
 
 ### Import from .eml files
 
 ```bash
 ./bin/bongo-import eml /path/to/messages/ \
-  --dst-user admin@localhost \
-  --dst-pass admin
+  --dst-user admin@localhost
 ```
 
 ### Import from Maildir
 
 ```bash
 ./bin/bongo-import maildir /path/to/Maildir \
-  --dst-user admin@localhost \
-  --dst-pass admin
+  --dst-user admin@localhost
 ```
 
 ### Import from Thunderbird
@@ -324,8 +323,7 @@ Auto-discovers Thunderbird local folders:
 
 ```bash
 ./bin/bongo-import thunderbird \
-  --dst-user admin@localhost \
-  --dst-pass admin
+  --dst-user admin@localhost
 ```
 
 ### Import everything from a directory
@@ -334,8 +332,7 @@ Recursively scans for `.mbox`, `.eml`, `.vcf`, and `.ics` files:
 
 ```bash
 ./bin/bongo-import directory /path/to/mail-export/ \
-  --dst-user admin@localhost \
-  --dst-pass admin
+  --dst-user admin@localhost
 ```
 
 ### Import from another IMAP server
@@ -348,9 +345,7 @@ Migrate from any IMAP server (Gmail, Outlook, Dovecot, etc.):
   --src-port 993 \
   --src-tls \
   --src-user you@gmail.com \
-  --src-pass "your-app-password" \
-  --dst-user admin@localhost \
-  --dst-pass admin
+  --dst-user admin@localhost
 ```
 
 All import commands support `--dry-run` to preview without writing, and `--state`
@@ -510,7 +505,7 @@ make ui-shots OUT=~/shots   # screenshot routes and accessibility variants
 
 # Import mail from a directory
 ./bin/bongo-import directory /path/to/data \
-  --dst-user admin@localhost --dst-pass admin
+  --dst-user admin@localhost
 
 # Check server health
 curl http://localhost:8080/health/ready

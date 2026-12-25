@@ -16,8 +16,8 @@ what a cluster requires before it is formed.
 
 The shipped deployment is a **single node**: one `server`-role process that only
 ever talks to itself (`advertise_addr = 127.0.0.1`, no peers). In that mode raft
-and gossip bind to loopback only, whatever `bind_addr` says, so they are not
-reachable from other hosts or containers. Leaving the ports unpublished is not
+runs in memory and opens no port, and gossip binds to loopback only, whatever
+`bind_addr` says, so neither is reachable from other hosts or containers. Leaving the ports unpublished is not
 what protects them: other containers on a shared compose network can reach
 unpublished ports. The transport-hardening findings in
 `security-review-2026-07-06.md` (H3/H4/M8) are therefore not exploitable on a
@@ -190,6 +190,15 @@ New or extended in v0.16 (checked against v0.15.15):
 | `/__user_usage__/` (`internal/store/user_usage.go`), new | Stores a literal key. | The node holds no per-user usage, reads 0 and does not enforce `UserProfile.quota_bytes`. Enforcement depends on which node takes the request. |
 | `/__acl__/` with kind `mailbox` or `addressbook` (`internal/store/aclcommand.go`), extended | Refuses it at validation: v0.15.15 knows only `calendar` (`aclKinds`). Nothing is written. | Folder and address-book grants are missing on that node. Its owner revoke and orphan sweep ignore these kinds. It lists no shared address books and answers 404 on CardDAV `shared-` paths, so a client balanced across nodes sees the book appear and vanish. |
 | `/__acl__/` with a `g:` grantee, extended | v0.15.15 `ACLKey` always writes `/u:` plus the grantee, so a group grant lands under a bogus user grantee that authorises nobody. | The group's members get no access on that node. It also has no `/__group__/`, so deleting a group there leaves the grants behind. |
+
+New or extended in v0.23:
+
+| Command | What an older node does | What breaks |
+|---|---|---|
+| `/__mailbox_create__/` (`internal/store/mailbox.go`), new | Stores a literal key. | A folder created after the upgrade does not exist on that node, and mail filed into it there gets a different UIDVALIDITY. |
+| `/__mailbox_update__/` (`internal/store/mailbox.go`), new | Stores a literal key. | Changes to flags and tags are missing on that node. |
+| `/__mailbox_copy__/` and `/__mailbox_move__/` with `drop_flags` and `drop_tags`, extended | Ignores the new fields. | The copy keeps flags and keywords that the other nodes removed. |
+| `/__mailbox_expunge_uids__/` with `deleted_only`, extended | Ignores the new field. | It removes every listed message, also one whose `\Deleted` flag was cleared in the meantime. |
 
 Already required a full upgrade in v0.15:
 

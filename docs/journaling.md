@@ -51,7 +51,7 @@ points domain D's journal at an account of domain E, E's domain administrators
 can reset that account's password and read all of D's mail.
 
 An alias domain has no setting of its own: the setting of its target domain
-applies.
+applies, also to accounts whose own address is on the alias domain.
 
 ## What is copied
 
@@ -104,7 +104,8 @@ parts:
 
    `Direction` is `inbound`, `outbound` or `internal`. `Groups` lists the group
    addresses a sender wrote, when there were any; the members are in
-   `Recipients`.
+   `Recipients`, except those of another domain's group, for which only the
+   group address is given.
 
 2. The original message as `message/rfc822`, unchanged. A message that has a
    line over 998 bytes, a NUL or a bare CR is attached with the `binary`
