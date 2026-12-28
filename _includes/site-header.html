@@ -9,6 +9,7 @@
         <li><a href="{{ '/' | relative_url }}"{% if path == '/' %} aria-current="page"{% endif %}>Home</a></li>
         <li><a href="{{ '/docs/' | relative_url }}"{% if path contains '/docs/' %} aria-current="page"{% endif %}>Documentation</a></li>
         <li><a href="{{ '/releases/' | relative_url }}"{% if path contains '/releases/' %} aria-current="page"{% endif %}>Releases</a></li>
+        <li><a href="{{ '/load-test/' | relative_url }}"{% if path contains '/load-test/' %} aria-current="page"{% endif %}>Load tests</a></li>
         <li><a href="{{ '/history/' | relative_url }}"{% if path contains '/history/' %} aria-current="page"{% endif %}>History</a></li>
         <li><a class="site-nav__ext" href="{{ site.repository_url }}">GitHub</a></li>
       </ul>
