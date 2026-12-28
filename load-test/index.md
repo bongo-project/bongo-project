@@ -15,6 +15,10 @@ A shorter test on 22 December 2026 measured the CPU cost of delivery on v0.21.0
 and on the development version of v0.22.0:
 [Load test: delivery cost, December 2026](/load-test/december-2026/).
 
+Two tests on 26 and 27 December 2026 measured delivery at 50 messages per second
+and 25,000 clients connecting within one minute, on v0.23.0:
+[Load test: v0.23.0](/load-test/v0.23.0/).
+
 ## Status of these numbers
 
 - Each stage ran once. The comparison with November is between single runs on
