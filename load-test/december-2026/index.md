@@ -10,7 +10,7 @@ On 22 December 2026 the Bongo project measured how much CPU the delivery of a
 message costs, first on v0.21.0 and then on the development version that became
 v0.22.0. Three changes between the two were made because of this test. The full
 series with clients, connections and a 24-hour soak is the
-[v0.19.1 load test](/load-test/).
+[v0.19.1 load test](/load-test/v0.19.1/).
 
 ## Status of these numbers
 
