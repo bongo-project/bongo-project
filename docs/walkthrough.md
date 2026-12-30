@@ -285,9 +285,11 @@ Raft state: leader, followers, log index and the health of each node.
 
 ### Logs
 
-A live log viewer, filtered by level (debug, info, warn, error) and component
-(smtp, imap, raft, web, queue, gossip, blob). Lines arrive over Server-Sent
-Events.
+A live log viewer, filtered by component (smtp, imap, raft, web, queue) and by
+level: a level shows that level and above. It starts with the newest of the last
+200 lines, which the server keeps in memory only, and new lines arrive over
+Server-Sent Events. The status beside the button says whether the page is
+connected. DEBUG shows nothing more unless the server's own log level is debug.
 
 ---
 

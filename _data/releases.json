@@ -12,6 +12,15 @@
   },
   "patches": [
    {
+    "version": "v0.23.2",
+    "date": "2026-12-30",
+    "title": "a clearer admin log page",
+    "url": "https://github.com/bongo-project/bongo/releases/tag/v0.23.2",
+    "annotated": true,
+    "patch": 2,
+    "notes": "This release improves the log page of the administration. Servers older than\nv0.23.1 should upgrade, because v0.23.1 contains security fixes.\n\n\n#### Before you upgrade\n\n- From v0.23.1 there is no data migration, no new settings and no new\n  commands. From an older version, read the notes of the releases between.\n\n\n#### Fixed\n\n- The log page shows whether it is connected, and the button becomes\n  Disconnect while it is.\n- A level shows that level and above. INFO used to hide warnings and errors.\n- The page starts with up to 200 recent lines, which the server keeps in\n  memory only.\n- Changing a filter takes effect at once.\n- An idle log page keeps its connection open.\n"
+   },
+   {
     "version": "v0.23.1",
     "date": "2026-12-30",
     "title": "security fixes and stricter limits",
