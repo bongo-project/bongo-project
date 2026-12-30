@@ -1487,6 +1487,8 @@ The soak needs a server built with the `soakhooks` tag, which makes the blob
 garbage collector's interval and minimum age (a constant 15 minutes and 1 hour
 in a release) and the disk sample's interval come from the environment:
 `BONGO_SOAK_GC_INTERVAL`, `BONGO_SOAK_GC_MIN_AGE`, `BONGO_SOAK_DISK_INTERVAL`.
+The tag also adds `BONGO_SOAK_INDEX_GATE`, which holds the search indexer for
+the memory run (`docs/load-testing.md` 7.7a).
 `make soak` builds that binary into a scratch directory and never as part of
 `make build` or `make dist`. Tests pin 15 minutes, 1 hour, 30 seconds and 10
 minutes in the default build and fail if the tag appears in the Makefile

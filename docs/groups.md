@@ -85,6 +85,10 @@ largest group, or a full group can never be posted to (the server logs a warning
 at startup). The count is in memory and per node: a restart resets it, and with N
 nodes the effective limit is N times the value. The setting is read at startup.
 
+A connection from outside may also name at most 20 group addresses before it
+delivers a message to a group. The next one gets the same `452`; a mail server
+delivers to the recipients that were accepted and sends the rest again.
+
 ## Upgrades
 
 Group delivery adds no stored data and no Raft command. A node on an older

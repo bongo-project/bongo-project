@@ -500,7 +500,7 @@ make run        # build and start a dev server
 make seed       # seed test data into a running dev server
 make validate   # run the validation suite against a running dev server
 make test       # unit tests
-make test-all   # unit and integration tests
+make test-all   # unit, integration, e2e and upgrade tests
 make ui-shots OUT=~/shots   # screenshot routes and accessibility variants
 
 # Import mail from a directory
