@@ -12,6 +12,15 @@
   },
   "patches": [
    {
+    "version": "v0.23.3",
+    "date": "2026-12-30",
+    "title": "log page on request, and complete headers on submitted mail",
+    "url": "https://github.com/bongo-project/bongo/releases/tag/v0.23.3",
+    "annotated": true,
+    "patch": 3,
+    "notes": "This release changes the log page of the administration and corrects the\nheaders of mail sent through the submission ports. Servers older than v0.23.1\nshould upgrade, because v0.23.1 contains security fixes.\n\n\n#### Before you upgrade\n\n- From v0.23.1 there is no data migration, no new settings and no new\n  commands. From an older version, read the notes of the releases between.\n\n\n#### Changed\n\n- The log page connects only when you press Connect.\n- Each level on the log page shows only that level. All shows every level.\n\n\n#### Fixed\n\n- Mail submitted by a signed-in user without a Message-ID or Date header now\n  gets one, before the message is signed with DKIM.\n- SPF is no longer checked on mail submitted by signed-in users, so recipients\n  no longer see a \"Received-SPF: fail\" header on it.\n"
+   },
+   {
     "version": "v0.23.2",
     "date": "2026-12-30",
     "title": "a clearer admin log page",

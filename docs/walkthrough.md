@@ -286,9 +286,9 @@ Raft state: leader, followers, log index and the health of each node.
 ### Logs
 
 A live log viewer, filtered by component (smtp, imap, raft, web, queue) and by
-level: a level shows that level and above. It starts with the newest of the last
-200 lines, which the server keeps in memory only, and new lines arrive over
-Server-Sent Events. The status beside the button says whether the page is
+level: All, or only DEBUG, INFO, WARN or ERROR. Press Connect to start it. It begins
+with the newest of the last 200 lines, which the server keeps in memory only, and
+new lines arrive over Server-Sent Events. The status beside the button says whether the page is
 connected. DEBUG shows nothing more unless the server's own log level is debug.
 
 ---
@@ -534,6 +534,7 @@ The templ compiler uses content hashing, not timestamps. If the generated
 **Mail client can't connect**
 Make sure you're connecting to the plain (non-TLS) IMAP port `1143`, not the
 TLS port `1993`. For SMTP, use submission port `2587` with authentication.
+Mail submitted without a `Date` or `Message-ID` header gets one added.
 
 **Antispam is too aggressive / not aggressive enough**
 The default spam threshold is 0.5. Over time, the Bayesian filter will learn
