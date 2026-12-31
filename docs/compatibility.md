@@ -143,8 +143,10 @@ release.
 - An install older than v0.17.0 upgrades to v0.17.x first, starts it once, and
   then upgrades to 1.0.
 
-Before any upgrade, take a backup ([`backup.md`](/docs/backup/)). It is the only way
-back (see Downgrade). Read the release notes for new configuration. If you run
+Before any upgrade, stop the server and copy its whole data directory
+([`node-restore.md`](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md), "Take the copy"). It is the only way back
+(see Downgrade). A per-user backup ([`backup.md`](/docs/backup/)) cannot restore a
+server. Read the release notes for new configuration. If you run
 more than one node, upgrade every node before using a new config block or
 feature, because an older node does not understand them. Steps for replacing the
 binaries or the image are in [`install.md`](/docs/install/) section 10 and
@@ -164,9 +166,11 @@ tagged release receives security fixes.
 ## Downgrade
 
 Downgrading is unsupported. Newer releases write data that older ones cannot
-read. The way back is to restore the backup taken before the upgrade
-([`backup.md`](/docs/backup/), [`node-restore.md`](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md)). Known traps:
+read. The way back is to restore the copy of the data directory taken before the
+upgrade ([`node-restore.md`](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md)). Known traps:
 
+- v0.19.0 and later move message files and per-user indexes to a new directory
+  layout. v0.18 and earlier cannot find the moved files.
 - Blobs written with `storage.compress_blobs` on cannot be read by v0.18 or
   earlier. Mail stored that way is unreadable after a rollback.
 - New config blocks stop an older binary at startup: `limits`, `pipeline.retry`,
@@ -180,6 +184,6 @@ read. The way back is to restore the backup taken before the upgrade
   [`design/`](https://github.com/bongo-project/bongo/blob/main/docs/design) and [`design/keyspace.md`](https://github.com/bongo-project/bongo/blob/main/docs/design/keyspace.md) say what
   each addition does on an older binary.
 
-This list is not exhaustive. Restore the backup instead of trying to reverse an
+This list is not exhaustive. Restore the copy instead of trying to reverse an
 upgrade by hand.
 {% endraw %}

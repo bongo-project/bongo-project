@@ -356,8 +356,8 @@ other flags.
 ### Safety of the backup directory
 
 The directory may hold planted or damaged files. Every blob is opened through an
-`os.Root`, must be a regular file (a symlink is refused) no larger than the
-server's maximum message size, and is hashed before the blob store sees any of
+`os.Root`, must be a regular file (a symlink is refused) no larger than 64 MiB
+(or `smtp.limits.max_message_size` when that is larger), and is hashed before the blob store sees any of
 it: a file whose SHA-256 is not its name is skipped as `skipped_corrupt` and
 never reaches the store or a message. A message is delivered only after all of
 its blobs are verified and written; a message with a missing blob is

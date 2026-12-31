@@ -397,13 +397,15 @@ Cron jobs and web applications on the same host can send mail through
 
 Read the [compatibility policy](/docs/compatibility/) first: it gives the supported
 upgrade path (v0.17.0 and later go straight to 1.0), the support window and why
-downgrading is unsupported. Take a backup before you upgrade.
+downgrading is unsupported.
 
-Stop the service, replace the two binaries, start it again — data in
-`/var/lib/bongo` and your config are untouched:
+Stop the service, copy the data directory, replace the two binaries and start it
+again. The copy is the only way back, and it holds all mail and password hashes,
+so keep it private ([`node-restore.md`](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md)):
 
 ```bash
 sudo systemctl stop bongo
+sudo sh -c 'umask 077; tar czf /root/bongo-data-$(date +%F).tgz -C /var/lib/bongo .'
 sudo install -m 0755 bongo bongo-import /usr/local/bin/
 bongo config check -c /etc/bongo/bongo.hcl   # validate; lists deprecated keys
 sudo systemctl start bongo
@@ -414,6 +416,18 @@ bongo version   # confirm the new version
 the new version would refuse it. Deprecated keys are warnings (exit 0); the
 output names each with its replacement and never prints a value. It does not
 open the data directory or start a listener.
+
+**Some upgrades rebuild the search indexes at the first start.** The server
+accepts no connections until the rebuild has finished, and logs its progress
+(`fsm rebuild: progress`). Plan the upgrade for a quiet time and do not stop the
+server during it. A supervisor that restarts a server because its health check
+fails must wait for the rebuild too. In our tests 300,000 messages took about an hour on a small
+server. This happens when you upgrade to v0.23.4 or later from any older release.
+
+From v0.22 or older, read "Before you upgrade" in the
+[v0.23.0 release notes](https://github.com/bongo-project/bongo/releases/tag/v0.23.0)
+too: several defaults changed, such as HTTPS without a certificate and delivery
+to private addresses.
 
 ---
 

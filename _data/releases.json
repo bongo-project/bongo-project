@@ -12,6 +12,15 @@
   },
   "patches": [
    {
+    "version": "v0.23.4",
+    "date": "2026-12-31",
+    "title": "complete restores, and search that keeps the message text",
+    "url": "https://github.com/bongo-project/bongo/releases/tag/v0.23.4",
+    "annotated": true,
+    "patch": 4,
+    "notes": "This release fixes restoring mail from a per-user backup and two faults that\nleft mail out of search. All servers should upgrade. Servers older than v0.23.1\nalso get the security fixes of v0.23.1.\n\n\n#### Before you upgrade\n\n- The search indexes are rebuilt once at the first start. The server accepts no\n  connections until that is done: seconds to minutes on a small server, and 16\n  to 61 minutes in our tests with 10,000 accounts or 300,000 messages. Upgrade\n  at a quiet time, do not stop the server during the rebuild, and pause\n  anything that restarts it when a health check fails. The log shows the\n  progress (\"fsm rebuild: progress\").\n- Stop the server and copy the whole data directory first. A per-user backup\n  cannot restore a server. The steps are in docs/install.md, section 10.\n- There are no new settings and no new commands. From a version older than\n  v0.23.1, read the notes of the releases between.\n\n\n#### Fixed\n\n- \"bongo restore user\" skipped two kinds of message and counted them as\n  corrupt: messages with attachments that are stored whole, and messages larger\n  than smtp.limits.max\\_message\\_size. The backups are complete, so existing ones\n  can be restored with this version. Versions since v0.18 are affected; do not\n  use the replace mode with them.\n- When a mail program changed the keywords of a message or replaced all its\n  flags, the text of the message was no longer found by search. The rebuild\n  repairs messages that this has already happened to.\n- When a write to the search index failed, for example on a full disk, the\n  message stayed missing from search. The next start now rebuilds the indexes.\n"
+   },
+   {
     "version": "v0.23.3",
     "date": "2026-12-30",
     "title": "log page on request, and complete headers on submitted mail",

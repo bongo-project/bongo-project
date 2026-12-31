@@ -916,7 +916,8 @@ be a new config key and is outside this story.
 
 An index keeps the mapping it was created with, so a rebuild alone would change
 nothing. The mapping version is the file `{data_dir}/search/users-mapping-version`
-(current: 2; absent means 1). It is a file, not a Pebble key, so it never
+(current: 3; absent means 1; 3 has the mapping of 2 and repairs the indexes
+that IMAP flag changes damaged before v0.23.4). It is a file, not a Pebble key, so it never
 travels in a snapshot to a node whose indexes it says nothing about.
 
 - A fresh install (no file, no index directory) writes the current version, so
