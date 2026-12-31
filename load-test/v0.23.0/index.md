@@ -18,8 +18,8 @@ that connect within one minute. Both passed.
 - Mail and clients were tested separately. No mail clients were connected during
   the delivery test, and no mail was sent during the connection test.
 - Antivirus scanning was off. Antispam was on in the delivery test.
-- These are not the final figures for 1.0. The final load test runs on the last
-  release before 1.0.
+- These are not the final figures for 1.0. Those are in the
+  [v0.23.2 test](/load-test/v0.23.2/).
 
 ## Setup
 
