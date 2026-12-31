@@ -172,8 +172,8 @@ body_class: home
     <div class="terminal" role="group" aria-label="Example commands">
       <div class="terminal__bar"><span>shell</span></div>
 <pre><code><span class="c"># {{ rel }}, Linux amd64</span>
-unzip bongo_{{ rel | remove_first: 'v' }}_linux_amd64.zip
-cd bongo_{{ rel | remove_first: 'v' }}_linux_amd64
+unzip bongo_{{ rel }}_linux_amd64.zip
+cd bongo_{{ rel }}_linux_amd64
 sudo install -m 0755 bongo bongo-import /usr/local/bin/
 
 <span class="c"># Try it in development mode</span>
