@@ -144,22 +144,21 @@ GiB free, the tool refuses it:
 loadgen: storage: not enough free space: 57.85 GiB available, 71.77 GiB needed (10 times the planned raw mail)
 ```
 
-Run it on a machine with the space (see "Not yet measured").
+Run it on a machine with the space.
 
-To say it plainly: **the full-scale run (5,000 x 10 and 50 x 2,000) has not been
-run.** It needs about 72 GiB free. Every target on this page is set from the
-medium run on APFS (macOS); a full-scale run on Linux ext4 is a follow-up, and
-its figures replace these when it is done.
+The full scale was run on 2026-12-31 with v0.23.2 on Linux ext4: 2.22 times the raw mail
+for the small shape and 1.39 times for the large one, in 1 hour 49 minutes
+(`docs/design/load-test-results-v0.23.2.md`, "Storage at full scale"). The targets on
+this page were set before that, from the medium run on APFS (macOS).
 
 **Memory.** The recorded runs used 4 workers, the default of
 `--storage-workers`. More workers raise the memory the load needs and make
 SQLite contention likelier: the large shape needed retries on `SQLITE_BUSY`
 (the tool repeats a load with half the workers when that happens), and one
 load of the large shape at 8 workers was killed, most likely for lack of memory,
-on the 64 GiB machine below. The peak memory of a full-scale run has not been
-measured; plan for a machine with at least the memory of the one below, keep
-the default 4 workers, and watch the process's resident size during the large
-shape.
+on the 64 GiB machine below. The full-scale run on
+v0.23.2 needed at most 1.95 GB of resident memory with the default 4 workers, on a
+server with 4 GB. Keep the default.
 
 Flags worth knowing, all with the `storage-` prefix: `--storage-scale`,
 `--storage-*-users` and `--storage-*-messages` to override a shape,
@@ -1953,8 +1952,8 @@ fetch p50 shows. Compressed reads allocate two more objects and about 1 KiB more
 
 ## Proposed targets
 
-The targets below come from the medium run on APFS; the full scale has not
-been run (see "Not yet measured").
+The targets below come from the medium run on APFS; the full
+scale was run later, on v0.23.2 (see "Commands").
 
 Open question 1 of the 1.0 criteria asks for the storage targets to be set from
 these figures, with two first guesses to start from: disk under 2 times the raw
@@ -2021,16 +2020,9 @@ Reasoning, by story:
 
 ## Not yet measured
 
-- **The full scale** (5,000 x 10, 50 x 2,000, 1,000 empty, 1,000 single): not
-  run. It needs about 72 GiB free and was refused on the machine above for lack
-  of space; a full run on Linux ext4 is a follow-up, and its peak memory is
-  unmeasured (see "Memory" above). The medium run is one fifth of the small
-  shape's messages and a tenth of the large shape's; the per-message figures were
-  stable between the quick and medium runs (7.92x and 7.89x; 6.31x and 6.31x).
-- **Linux ext4 (and XFS).** Block rounding, directory blocks, inode use and the
-  cost of `fsync` there; the inode computation above, and the real cost of the
-  second-level blob directories ("What it costs" in the layout section is
-  arithmetic: APFS allocates nothing for a directory).
+- **XFS**, and the cost of `fsync` on ext4. The full scale ran on ext4 with v0.23.2
+  (`docs/design/load-test-results-v0.23.2.md`). The arithmetic of
+  "What it costs" in the layout section has not been compared with that run.
 - **The layout at scale.** The walk time of 100 million blobs and a million
   accounts is extrapolated from a linear benchmark of up to 20,000 blobs; the
   mover's time on a large store and its effect on foreground latency have not been

@@ -17,6 +17,7 @@ REPO_URL = "https://github.com/bongo-project/bongo/blob/main/"
 # Order is the sidebar order. Files not listed here are not published.
 DOCS = [
     ("install", "Install"),
+    ("compatibility", "Compatibility and upgrades"),
     ("dev-quickstart", "Development quick start"),
     ("walkthrough", "Walkthrough"),
     ("multi-domain-hosting", "Multi-domain hosting"),

@@ -2,6 +2,9 @@
 - name: install
   title: "Install"
   url: /docs/install/
+- name: compatibility
+  title: "Compatibility and upgrades"
+  url: /docs/compatibility/
 - name: dev-quickstart
   title: "Development quick start"
   url: /docs/dev-quickstart/
