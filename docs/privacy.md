@@ -40,7 +40,9 @@ untagged commit, whose version looks like `0.17.0-3-gabcdef` or ends in
 
 Only the cluster leader asks. The first check runs 5 to 60 minutes after a node
 becomes leader (and not within 24 hours of the previous check), then every 24
-hours plus a random 0 to 2 hours. Dev mode never makes the request.
+hours plus a random 0 to 2 hours. A global administrator can also make the same
+request with **Check now** on the dashboard, at most once a minute. Dev mode never
+makes the request.
 
 ## Where
 

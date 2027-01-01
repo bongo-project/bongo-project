@@ -9,15 +9,17 @@ source: https://github.com/bongo-project/bongo/blob/main/docs/searching-mail.md
 # Searching mail
 
 This page describes what the search box in the web interface does. Press `/` or
-Ctrl-K (Cmd-K on a Mac) to reach it from any page.
+Ctrl-K (Cmd-K on a Mac) to reach it from any page, type the words and press Enter. On a phone, tap the search icon in the top bar.
 
 ## The short version
 
 - Every word you type must match. `report domain` finds messages that contain
   both words, in any order.
+- The start of a word is enough: `lun` finds `lunch`.
 - Put `-` in front of a word to leave out messages that contain it:
   `report -domain`.
 - Put a field name in front to look in one place only: `subject:invoice`.
+  The box offers the field names when you click in it.
 - Quotes group words, they do not mean an exact phrase.
 
 ## Every word must match
@@ -33,6 +35,20 @@ There is no OR. To find messages that match either of two words, run two
 searches.
 
 Results are sorted by relevance.
+
+## The start of a word is enough
+
+`lun` finds messages with `lunch`, `luncheon` or `Luna`. Messages with the whole
+word come first. The rules:
+
+- Two letters or more. A single letter only finds that letter as a word.
+- The start only: `unch` does not find `lunch`.
+- Quotes ask for the whole word: `"lunch"` does not find `luncheon`.
+- An excluded word is a whole word: `-lunch` keeps a message with `luncheon`.
+- One start stands for the 500 most frequent words that begin with it. In a
+  large mailbox two letters may not find the rarest words; type another letter.
+- The first eight words of a search work this way, the ones after them match
+  whole words.
 
 ## Quotes group words, they are not an exact phrase
 
@@ -60,20 +76,20 @@ does not contain that word.
 |---|---|---|
 | `subject:` | the subject | words, not case-sensitive |
 | `body:` | the message text | words, not case-sensitive |
-| `from:` | the sender | the whole value, exactly, case-sensitive |
-| `to:` | the recipients | the whole value, exactly, case-sensitive |
+| `from:` | the sender | part of the name or address, not case-sensitive |
+| `to:` | the recipients | part of a name or address, not case-sensitive |
 | `tags:` | the tags on the message | the whole tag name, case-sensitive |
 
 `subject:report` finds a message with `report` in the subject only, and
 `body:report` one with it in the text only. `tags:work` finds messages tagged
 `work`; `tags:wor` finds none.
 
-`from:` and `to:` are not word searches. The value must equal the whole stored
-value, and the sender is stored as the From header shows it, display name
-included. For a message from `Alice <alice@example.com>` you need
-`from:"Alice <alice@example.com>"`, with quotes because of the spaces.
-`from:alice@example.com` finds only messages whose From header is the bare
-address. This will change in v0.20, so that an address alone is enough.
+`from:` and `to:` look for the text you type in the name and the address, from
+the start of a word: `from:alice`, `from:alice@example.com` and
+`from:@example.com` all find a message from `Alice <alice@example.com>`, and
+`from:lice` does not. Use quotes for text with spaces: `from:"Alice Smith"`.
+One search can have at most four `from:` and `to:` parts. An excluded part that
+matches more than 5,000 different addresses cannot be run.
 
 Words with no prefix search the subject, the text and the tag names of the
 message, so `work` also finds a message tagged `work`.

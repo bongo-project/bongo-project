@@ -98,6 +98,12 @@ swap, antivirus off. Each stage ran once, so treat the figures as indicative;
   before formatting a volume for a large store. An older binary (before
   v0.19.0) refuses a config file that sets `storage.min_free_inodes`, as it
   does any key it does not know; upgrade every node before setting it.
+- **Deleted mail.** By default the message files of deleted mail stay on disk
+  for good: the clean-up is off until you set `storage.blob_gc`, because it
+  deletes data. Start with `"dryrun"`, which only logs what it would remove
+  (every 15 minutes), then set `"on"`. A changed value needs a restart. With
+  the clean-up on, a file goes when nothing has referred to it for about an
+  hour and three quarters.
 - **Restarts.** A clean stop and start takes seconds. After an unclean stop
   (power loss, `kill -9`, out of memory) every search and folder index is
   rebuilt before the server accepts connections: 16 minutes for 10,000 small
@@ -404,16 +410,20 @@ again. The copy is the only way back, and it holds all mail and password hashes,
 so keep it private ([`node-restore.md`](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md)):
 
 ```bash
+# Check your settings with the new version first; it also lists deprecated keys.
+sudo sh -c 'set -a; . /etc/bongo/bongo.env; exec ./bongo config check -c /etc/bongo/bongo.hcl'
 sudo systemctl stop bongo
 sudo sh -c 'umask 077; tar czf /root/bongo-data-$(date +%F).tgz -C /var/lib/bongo .'
 sudo install -m 0755 bongo bongo-import /usr/local/bin/
-bongo config check -c /etc/bongo/bongo.hcl   # validate; lists deprecated keys
 sudo systemctl start bongo
 bongo version   # confirm the new version
 ```
 
 `bongo config check` loads the file exactly as `bongo serve` does and exits 1 if
-the new version would refuse it. Deprecated keys are warnings (exit 0); the
+the new version would refuse it. The first command loads `bongo.env` because the
+session secret is there; without it the check reports the secret as missing.
+From 1.0 the server also refuses values that older versions silently replaced
+with a default, such as a misspelt log level or a size without a unit (`25M`). Deprecated keys are warnings (exit 0); the
 output names each with its replacement and never prints a value. It does not
 open the data directory or start a listener.
 
@@ -421,8 +431,8 @@ open the data directory or start a listener.
 accepts no connections until the rebuild has finished, and logs its progress
 (`fsm rebuild: progress`). Plan the upgrade for a quiet time and do not stop the
 server during it. A supervisor that restarts a server because its health check
-fails must wait for the rebuild too. In our tests 300,000 messages took about an hour on a small
-server. This happens when you upgrade to v0.23.4 or later from any older release.
+fails must wait for the rebuild too. In our tests 300,000 messages took about an
+hour on a small server. This happens when you upgrade to v0.23.4 or later from any older release.
 
 From v0.22 or older, read "Before you upgrade" in the
 [v0.23.0 release notes](https://github.com/bongo-project/bongo/releases/tag/v0.23.0)
@@ -451,6 +461,11 @@ not see it.
   Anything else is discarded and logged at debug level (component
   `update-check`). `/admin/version` also reports when the last check ran and
   its result, to global admins.
+- **On the dashboard.** `/admin` shows the running version, whether it is up to
+  date, when the last check ran and why it failed if it did. **Check now** makes
+  the check at once, at most once a minute; the next automatic one follows a day
+  later. It is not offered when the check is turned off or the build is not a
+  release.
 - **Dev mode and edge/agent roles never check.**
 - **Mixed versions.** A node running an earlier release ignores the check. If it
   becomes leader, checks pause until an upgraded node leads again.
