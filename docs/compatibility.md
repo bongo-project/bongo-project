@@ -143,7 +143,7 @@ release.
   then upgrades to 1.0.
 
 Before any upgrade, stop the server and copy its whole data directory
-([`node-restore.md`](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md), "Take the copy"). It is the only way back
+([`node-restore.md`](/docs/node-restore/), "Take the copy"). It is the only way back
 (see Downgrade). A per-user backup ([`backup.md`](/docs/backup/)) cannot restore a
 server. Read the release notes for new configuration. If you run
 more than one node, upgrade every node before using a new config block or
@@ -166,7 +166,7 @@ vulnerability is in [`SECURITY.md`](https://github.com/bongo-project/bongo/blob/
 
 Downgrading is unsupported. Newer releases write data that older ones cannot
 read. The way back is to restore the copy of the data directory taken before the
-upgrade ([`node-restore.md`](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md)). Known traps:
+upgrade ([`node-restore.md`](/docs/node-restore/)). Known traps:
 
 - v0.19.0 and later move message files and per-user indexes to a new directory
   layout. v0.18 and earlier cannot find the moved files.

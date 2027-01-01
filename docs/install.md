@@ -407,7 +407,7 @@ downgrading is unsupported.
 
 Stop the service, copy the data directory, replace the two binaries and start it
 again. The copy is the only way back, and it holds all mail and password hashes,
-so keep it private ([`node-restore.md`](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md)):
+so keep it private ([`node-restore.md`](/docs/node-restore/)):
 
 ```bash
 # Check your settings with the new version first; it also lists deprecated keys.

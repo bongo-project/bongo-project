@@ -34,6 +34,7 @@ DOCS = [
     ("journaling", "Journaling"),
     ("account-export", "Exporting an account"),
     ("backup", "Backup and restore"),
+    ("node-restore", "Restoring a whole server"),
     ("storage", "Storage and disk use"),
     ("ldap", "LDAP authentication"),
     ("ldap-directory", "LDAP directory for mail clients"),

@@ -53,6 +53,9 @@
 - name: backup
   title: "Backup and restore"
   url: /docs/backup/
+- name: node-restore
+  title: "Restoring a whole server"
+  url: /docs/node-restore/
 - name: storage
   title: "Storage and disk use"
   url: /docs/storage/

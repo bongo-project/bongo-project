@@ -15,7 +15,7 @@ online. `bongo backup search` lists messages in such a backup, and
 
 This page covers per-user backup. To rebuild a whole node (calendars, contacts,
 grants, settings, password hashes) from a cold copy of the data directory, see
-[Restoring a whole node](https://github.com/bongo-project/bongo/blob/main/docs/node-restore.md).
+[Restoring a whole node](/docs/node-restore/).
 
 ## Commands
 
